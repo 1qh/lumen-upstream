@@ -63,6 +63,13 @@ if ! command -v brew &> /dev/null; then
     /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
     # Add Homebrew to PATH for this session
     eval "$(/opt/homebrew/bin/brew shellenv)"
+    # ...and for every later shell. Without this, Homebrew is installed but
+    # absent from PATH once this script exits, so the next login shell cannot
+    # find brew or anything installed through it.
+    if ! grep -q 'brew shellenv' "$HOME/.zprofile" 2>/dev/null; then
+        printf '\neval "$(/opt/homebrew/bin/brew shellenv)"\n' >> "$HOME/.zprofile"
+        ok "Added Homebrew to PATH in ~/.zprofile"
+    fi
 fi
 ok "Homebrew $(brew --version | head -1 | awk '{print $2}')"
 
