@@ -263,10 +263,16 @@ APPS
 ok "Created apps.json"
 
 # Always set up Web UI credentials during install.
-# Remove any old state file from previous Sunshine installs — paired devices
-# won't carry over anyway since Lumen generates its own TLS certificates.
+# Remove any old state file only on a FIRST install, where Lumen generates its
+# own TLS certificates and paired devices genuinely cannot carry over. When the
+# certificates already exist this is a re-run (upgrade, rebuild), the existing
+# certificates are kept, and the state file still holds valid pairings plus the
+# current credentials — deleting it there silently unpairs every client and
+# drops the login.
 STATE_FILE="$CONFIG_DIR/sunshine_state.json"
-rm -f "$STATE_FILE"
+if [ ! -f "$CONFIG_DIR/credentials/cakey.pem" ]; then
+    rm -f "$STATE_FILE"
+fi
 
 echo ""
 info "Setting up Web UI credentials..."
